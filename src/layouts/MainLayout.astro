@@ -1,0 +1,108 @@
+---
+import Header from "../components/Header.astro";
+import Footer from "../components/Footer.astro";
+import { getProfileContent, sharedProfile } from "../data/profile";
+import { getAlternatePath, type Locale } from "../data/i18n";
+import "@fontsource/ibm-plex-sans/400.css";
+import "@fontsource/ibm-plex-sans/500.css";
+import "@fontsource/ibm-plex-sans/700.css";
+import "@fontsource/ibm-plex-mono/400.css";
+import "@fontsource/ibm-plex-mono/500.css";
+import "../styles/global.css";
+
+interface Props {
+  title: string;
+  description?: string;
+  image?: string;
+  locale?: Locale;
+  isHome?: boolean;
+  noindex?: boolean;
+}
+
+const {
+  title,
+  description,
+  image = sharedProfile.ogImage,
+  locale = "es",
+  isHome = false,
+  noindex = false,
+} = Astro.props;
+
+const { site } = getProfileContent(locale);
+const metaDescription = description ?? site.description;
+const robots = noindex ? "noindex, nofollow" : "index, follow";
+const canonicalUrl = Astro.site
+  ? new URL(Astro.url.pathname, Astro.site).href
+  : null;
+const alternatePath = getAlternatePath(Astro.url.pathname, locale);
+const alternateUrl = Astro.site ? new URL(alternatePath, Astro.site).href : null;
+const ogImageUrl = Astro.site ? new URL(image, Astro.site).href : image;
+const isDefaultOg = image === sharedProfile.ogImage;
+const altLocale = locale === "es" ? "en" : "es";
+---
+
+<!doctype html>
+<html lang={site.language}>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="color-scheme" content="light dark" />
+    <meta name="theme-color" content={sharedProfile.themeColor} />
+    <script is:inline>
+      (() => {
+        try {
+          const t = localStorage.getItem("theme");
+          if (t === "light" || t === "dark") {
+            document.documentElement.dataset.theme = t;
+          }
+          const dark =
+            t === "dark" ||
+            (t !== "light" &&
+              window.matchMedia("(prefers-color-scheme: dark)").matches);
+          const meta = document.querySelector('meta[name="theme-color"]');
+          if (meta) meta.setAttribute("content", dark ? "#101713" : "#f8faf8");
+        } catch {}
+      })();
+    </script>
+    <title>{title}</title>
+    <meta name="description" content={metaDescription} />
+    <meta name="robots" content={robots} />
+    {canonicalUrl && <link rel="canonical" href={canonicalUrl} />}
+    {
+      canonicalUrl && alternateUrl && (
+        <Fragment>
+          <link rel="alternate" hreflang={locale} href={canonicalUrl} />
+          <link rel="alternate" hreflang={altLocale} href={alternateUrl} />
+        </Fragment>
+      )
+    }
+    <meta property="og:type" content="website" />
+    <meta property="og:locale" content={site.locale} />
+    <meta property="og:title" content={title} />
+    <meta property="og:description" content={metaDescription} />
+    {canonicalUrl && <meta property="og:url" content={canonicalUrl} />}
+    <meta property="og:image" content={ogImageUrl} />
+    {
+      isDefaultOg && (
+        <Fragment>
+          <meta property="og:image:width" content="1200" />
+          <meta property="og:image:height" content="630" />
+        </Fragment>
+      )
+    }
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content={title} />
+    <meta name="twitter:description" content={metaDescription} />
+    <meta name="twitter:image" content={ogImageUrl} />
+    <meta name="referrer" content="strict-origin-when-cross-origin" />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+  </head>
+  <body>
+    <Header isHome={isHome} locale={locale} alternateHref={alternatePath} />
+    <slot />
+    <Footer locale={locale} />
+    <script>
+      import "../scripts/main";
+    </script>
+  </body>
+</html>

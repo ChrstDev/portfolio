@@ -1,0 +1,62 @@
+---
+import MainLayout from "../layouts/MainLayout.astro";
+import TechnologyList from "../components/TechnologyList.astro";
+import { sharedProfile } from "../data/profile";
+import type { Note } from "../data/notes";
+import { getHomePath, getNotePath, uiText, type Locale } from "../data/i18n";
+
+interface Props {
+  locale: Locale;
+  note: Note;
+  nextNote: Note | null;
+}
+
+const { locale, note, nextNote } = Astro.props;
+const ui = uiText[locale];
+const homeHref = getHomePath(locale);
+const pageTitle = `${note.title} | ${sharedProfile.name}`;
+const nextUrl = nextNote ? getNotePath(locale, nextNote.slug) : null;
+---
+
+<MainLayout title={pageTitle} description={note.summary} locale={locale}>
+  <main id="contenido" class="shell project-page">
+    <a class="back-link" href={`${homeHref}#notas`}>{ui.allNotes}</a>
+    <section class="project-page-heading note-page-heading">
+      <p class="eyebrow">{note.date} · {note.readTime}</p>
+      <h1>{note.title}</h1>
+      <p class="project-page-summary">{note.summary}</p>
+      <TechnologyList tags={note.tags} label={ui.technologies} />
+    </section>
+    <div class="project-story note-story">
+      {
+        note.sections.map((section) => (
+          <section>
+            <h2>{section.heading}</h2>
+            <div class="note-section-body">
+              {section.paragraphs.map((text) => (
+                <p>{text}</p>
+              ))}
+              {section.code && (
+                <pre class="code-block"><code>{section.code}</code></pre>
+              )}
+            </div>
+          </section>
+        ))
+      }
+    </div>
+    <nav class="project-next" aria-label={ui.otherNotes}>
+      {
+        nextNote && nextUrl ? (
+          <a class="text-link" href={nextUrl}>
+            {ui.nextNote} {nextNote.title}
+          </a>
+        ) : (
+          <a class="text-link" href={`${homeHref}#notas`}>
+            {ui.backToNotes}
+          </a>
+        )
+      }
+      <a href={`${homeHref}#contacto`}>{ui.contactLink}</a>
+    </nav>
+  </main>
+</MainLayout>

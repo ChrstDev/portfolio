@@ -1,0 +1,250 @@
+---
+import MainLayout from "../layouts/MainLayout.astro";
+import ProjectCard from "../components/ProjectCard.astro";
+import TechnologyList from "../components/TechnologyList.astro";
+import Contact from "../components/Contact.astro";
+import Icon from "../components/Icon.astro";
+import { getProfileContent, sharedProfile } from "../data/profile";
+import { archive, getProjects, getProjectsSection } from "../data/projects";
+import { getNotes, getNotesSection } from "../data/notes";
+import { getNotePath, uiText, type Locale } from "../data/i18n";
+
+interface Props {
+  locale: Locale;
+}
+
+const { locale } = Astro.props;
+const { about, experience, hero, profile, site, stack } =
+  getProfileContent(locale);
+const projectsSection = getProjectsSection(locale);
+const projects = getProjects(locale);
+const notesSection = getNotesSection(locale);
+const notes = getNotes(locale);
+const ui = uiText[locale];
+const pageTitle = `${profile.name} | ${site.titleSuffix}`;
+---
+
+<MainLayout title={pageTitle} description={site.description} locale={locale} isHome>
+  <main id="contenido" class="shell">
+    <section class="hero" aria-labelledby="presentacion">
+      <div class="hero-eyebrow">
+        <p>
+          {profile.name}<span class="eyebrow-divider" aria-hidden="true">/</span
+          >{profile.role}
+        </p>
+        <span class="location"><Icon name="pin" />{profile.location}</span>
+      </div>
+      <h1 id="presentacion">
+        {hero.firstLine}<br />{hero.secondLine}<span>{hero.accent}</span>
+      </h1>
+      <div class="hero-bottom">
+        <p class="hero-intro">{profile.intro}</p>
+        <div class="hero-actions">
+          <a class="button" href="#experiencia">{hero.primaryAction}</a>
+          <a
+            class="text-link"
+            href={profile.github}
+            target="_blank"
+            rel="noopener noreferrer"
+          >
+            <Icon name="code" />{hero.secondaryAction}<span class="sr-only"
+              >{ui.newTab}</span
+            >
+          </a>
+          {
+            profile.cv && (
+              <a
+                class="muted-link"
+                href={profile.cv}
+                target="_blank"
+                rel="noopener noreferrer"
+              >
+                {ui.cvHero}<span class="sr-only">{ui.newTab}</span>
+              </a>
+            )
+          }
+        </div>
+      </div>
+      <div class="hero-footnote">
+        {hero.footnotes.map((text) => <span>{text}</span>)}
+      </div>
+    </section>
+
+    <section
+      id="experiencia"
+      class="experience-section section"
+      aria-labelledby="titulo-experiencia"
+    >
+      <div class="section-side experience-side">
+        <p class="eyebrow"><Icon name="briefcase" />{experience.eyebrow}</p>
+        <h2 id="titulo-experiencia">{experience.heading}</h2>
+      </div>
+      <div class="experience-body">
+        <div class="experience-timeline" data-timeline>
+          <div class="timeline-track" aria-hidden="true">
+            <span class="timeline-fill" data-timeline-fill></span>
+          </div>
+          {
+            experience.items.map((item, index) => (
+              <article class="experience-item" data-timeline-item>
+                <span
+                  class:list={["timeline-node", { "is-latest": index === 0 }]}
+                  aria-hidden="true"
+                />
+                <div class="experience-card">
+                  <div class="experience-header">
+                    <span class="experience-period">{item.period}</span>
+                    <span class="experience-company">{item.company}</span>
+                  </div>
+                  <h3>{item.role}</h3>
+                  {item.summary && (
+                    <p class="experience-summary">{item.summary}</p>
+                  )}
+                  <details
+                    class="exp-details"
+                    open
+                    data-collapse-mobile={index > 0 ? "true" : undefined}
+                  >
+                    <summary class="exp-summary">
+                      <span class="exp-show">{ui.showHighlights}</span>
+                      <span class="exp-hide">{ui.hideHighlights}</span>
+                    </summary>
+                    <ul class="contribution-list">
+                      {item.contributions.map((text) => (
+                        <li>{text}</li>
+                      ))}
+                    </ul>
+                    {item.tags && (
+                      <TechnologyList
+                        tags={item.tags}
+                        label={`${ui.technologiesUsedAt} ${item.company}`}
+                      />
+                    )}
+                  </details>
+                </div>
+              </article>
+            ))
+          }
+        </div>
+        <p class="confidential-note">{experience.confidentiality}</p>
+      </div>
+    </section>
+
+    <section id="proyectos" class="section" aria-labelledby="titulo-proyectos">
+      <div class="section-heading">
+        <div>
+          <p class="eyebrow"><Icon name="layers" />{projectsSection.eyebrow}</p>
+          <h2 id="titulo-proyectos">{projectsSection.heading}</h2>
+        </div>
+        <p>
+          {
+            projectsSection.description.map((line, index) => (
+              <Fragment>
+                {index > 0 && <br />}
+                {line}
+              </Fragment>
+            ))
+          }
+        </p>
+      </div>
+      {
+        projects.map((project) => (
+          <ProjectCard project={project} locale={locale} />
+        ))
+      }
+      {
+        archive.length > 0 && (
+          <div class="project-archive">
+            <span>{projectsSection.archiveLabel}</span>
+            {archive.map((link) => (
+              <a href={link.url} target="_blank" rel="noopener noreferrer">
+                {link.label}
+                <span class="sr-only">{ui.newTab}</span>
+              </a>
+            ))}
+          </div>
+        )
+      }
+    </section>
+
+    <section id="notas" class="notes-section section reveal" aria-labelledby="titulo-notas">
+      <div class="section-heading">
+        <div>
+          <p class="eyebrow"><Icon name="code" />{notesSection.eyebrow}</p>
+          <h2 id="titulo-notas">{notesSection.heading}</h2>
+        </div>
+        <p>
+          {
+            notesSection.description.map((line, index) => (
+              <Fragment>
+                {index > 0 && <br />}
+                {line}
+              </Fragment>
+            ))
+          }
+        </p>
+      </div>
+      <div class="notes-grid">
+        {
+          notes.map((note) => (
+            <article class="note-card">
+              <div class="note-meta">
+                <span>{note.date}</span>
+                <span>{note.readTime}</span>
+              </div>
+              <h3>
+                <a class="note-title-link" href={getNotePath(locale, note.slug)}>
+                  <span>{note.title}</span>
+                  <span class="note-arrow" aria-hidden="true">→</span>
+                </a>
+              </h3>
+              <p>{note.summary}</p>
+              <div class="note-footer">
+                <TechnologyList
+                  tags={note.tags}
+                  label={`${ui.technologiesOf} ${note.title}`}
+                />
+                <a class="text-link" href={getNotePath(locale, note.slug)}>
+                  {ui.readNote}
+                </a>
+              </div>
+            </article>
+          ))
+        }
+      </div>
+    </section>
+
+    <section
+      id="sobre-mi"
+      class="about-section section reveal"
+      aria-labelledby="titulo-sobre-mi"
+    >
+      <div class="section-side">
+        <p class="eyebrow"><Icon name="profile" />{about.eyebrow}</p>
+        <h2 id="titulo-sobre-mi">{about.heading}</h2>
+        <span class="about-signature" aria-hidden="true"
+          >{sharedProfile.signature}</span
+        >
+      </div>
+      <div class="about-copy">
+        <p class="about-lead">{about.lead}</p>
+        {about.paragraphs.map((text) => <p>{text}</p>)}
+        <div class="stack">
+          <h3>{about.stackHeading}</h3>
+          <dl>
+            {
+              stack.map((group) => (
+                <div>
+                  <dt>{group.area}</dt>
+                  <dd>{group.technologies}</dd>
+                </div>
+              ))
+            }
+          </dl>
+        </div>
+      </div>
+    </section>
+
+    <Contact locale={locale} />
+  </main>
+</MainLayout>

@@ -1,0 +1,19 @@
+---
+import { getProfileContent } from "../data/profile";
+import { uiText, type Locale } from "../data/i18n";
+
+interface Props {
+  locale?: Locale;
+}
+
+const { locale = "es" } = Astro.props;
+const { profile } = getProfileContent(locale);
+const ui = uiText[locale];
+const year = new Date().getUTCFullYear();
+---
+
+<footer class="site-footer shell">
+  <p>© {year} {profile.name}</p>
+  <p>{profile.location}</p>
+  <a href="#contenido">{ui.backToTop}</a>
+</footer>

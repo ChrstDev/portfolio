@@ -1,0 +1,25 @@
+---
+import NoteDetailPage from "../../views/NoteDetailPage.astro";
+import { getNotes, type Note } from "../../data/notes";
+
+export function getStaticPaths() {
+  const notes = getNotes("es");
+  return notes.map((note, index) => ({
+    params: { slug: note.slug },
+    props: {
+      note,
+      nextNote:
+        notes.length > 1 ? notes[(index + 1) % notes.length] : null,
+    },
+  }));
+}
+
+interface Props {
+  note: Note;
+  nextNote: Note | null;
+}
+
+const { note, nextNote } = Astro.props;
+---
+
+<NoteDetailPage locale="es" note={note} nextNote={nextNote} />

@@ -1,0 +1,70 @@
+---
+import { getProfileContent, sharedProfile } from "../data/profile";
+import { getHomePath, uiText, type Locale } from "../data/i18n";
+import Icon from "./Icon.astro";
+
+interface Props {
+  isHome?: boolean;
+  locale?: Locale;
+  alternateHref?: string;
+}
+
+const { isHome = false, locale = "es", alternateHref = "/en/" } = Astro.props;
+const { navigation, profile } = getProfileContent(locale);
+const ui = uiText[locale];
+const homeHref = getHomePath(locale);
+const base = isHome ? "" : homeHref;
+---
+
+<a class="skip-link" href="#contenido">{ui.skipContent}</a>
+<header class="site-header">
+  <div class="shell header-inner">
+    <a
+      class="wordmark"
+      href={homeHref}
+      aria-label={`${profile.name}, ${ui.homeLabel}`}
+    >
+      {sharedProfile.monogram}<span aria-hidden="true">.</span>
+    </a>
+    <nav id="site-nav" class="header-nav" aria-label={ui.mainNav}>
+      {
+        navigation.map((item) => (
+          <a href={`${base}#${item.id}`}>{item.label}</a>
+        ))
+      }
+    </nav>
+    <div class="header-controls">
+      <a
+        class="lang-switch"
+        href={alternateHref}
+        hreflang={locale === "es" ? "en" : "es"}
+        aria-label={ui.switchLangLabel}
+        title={ui.switchLangLabel}
+      >
+        {ui.switchLangShort}
+      </a>
+      <button
+        class="theme-toggle"
+        type="button"
+        hidden
+        data-theme-toggle
+        aria-label={ui.theme.initialAria}
+      >
+        <Icon name="monitor" /><span data-theme-label>{ui.theme.system}</span>
+      </button>
+      <button
+        class="menu-toggle"
+        type="button"
+        hidden
+        data-menu-toggle
+        aria-expanded="false"
+        aria-controls="site-nav"
+        aria-label={ui.menuOpenAria}
+        data-open-label={ui.menuOpenAria}
+        data-close-label={ui.menuCloseAria}
+      >
+        {ui.menuLabel}
+      </button>
+    </div>
+  </div>
+</header>

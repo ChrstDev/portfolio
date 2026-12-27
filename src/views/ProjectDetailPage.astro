@@ -1,0 +1,119 @@
+---
+import MainLayout from "../layouts/MainLayout.astro";
+import ProjectVisual from "../components/ProjectVisual.astro";
+import TechnologyList from "../components/TechnologyList.astro";
+import Icon from "../components/Icon.astro";
+import { sharedProfile } from "../data/profile";
+import type { Project } from "../data/projects";
+import {
+  getHomePath,
+  getProjectPath,
+  uiText,
+  type Locale,
+} from "../data/i18n";
+
+interface Props {
+  locale: Locale;
+  project: Project;
+  nextProject: Project | null;
+}
+
+const { locale, project, nextProject } = Astro.props;
+const ui = uiText[locale];
+const homeHref = getHomePath(locale);
+const pageTitle = `${project.name} | ${sharedProfile.name}`;
+const nextUrl = nextProject ? getProjectPath(locale, nextProject.slug) : null;
+---
+
+<MainLayout
+  title={pageTitle}
+  description={project.summary}
+  image={project.image ?? undefined}
+  locale={locale}
+>
+  <main id="contenido" class="shell project-page">
+    <a class="back-link" href={`${homeHref}#proyectos`}>{ui.allProjects}</a>
+    <section class="project-page-heading">
+      <p class="eyebrow">{project.category} · {project.status}</p>
+      <h1>{project.name}</h1>
+      <p class="project-page-summary">{project.summary}</p>
+      <TechnologyList tags={project.tags} label={ui.technologies} />
+      {
+        (project.repository || project.demo) && (
+          <div class="project-links">
+            {project.demo && (
+              <a
+                class="button"
+                href={project.demo}
+                target="_blank"
+                rel="noopener noreferrer"
+              >
+                {ui.viewDemo}<span class="sr-only">{ui.newTab}</span>
+              </a>
+            )}
+            {project.repository && (
+              <a
+                class={project.demo ? "text-link" : "button"}
+                href={project.repository}
+                target="_blank"
+                rel="noopener noreferrer"
+              >
+                <Icon name="code" />
+                {ui.viewCodeGithub}
+                <span class="sr-only">{ui.newTab}</span>
+              </a>
+            )}
+          </div>
+        )
+      }
+    </section>
+    <ProjectVisual project={project} locale={locale} />
+    <div class="project-story">
+      <section><h2>{ui.context}</h2><p>{project.context}</p></section>
+      <section>
+        <h2>{ui.decisions}</h2>
+        <dl class="decisions">
+          {
+            project.decisions.map(([title, description]) => (
+              <div>
+                <dt>{title}</dt>
+                <dd>{description}</dd>
+              </div>
+            ))
+          }
+        </dl>
+      </section>
+      {
+        project.tradeoffs && project.tradeoffs.length > 0 && (
+          <section>
+            <h2>{ui.tradeoffs}</h2>
+            <dl class="decisions">
+              {project.tradeoffs.map(([title, description]) => (
+                <div>
+                  <dt>{title}</dt>
+                  <dd>{description}</dd>
+                </div>
+              ))}
+            </dl>
+          </section>
+        )
+      }
+      <section><h2>{ui.scope}</h2><p>{project.scope}</p></section>
+      <section><h2>{ui.next}</h2><p>{project.next}</p></section>
+    </div>
+    <nav class="project-next" aria-label={ui.otherProjects}>
+      {
+        nextProject && nextUrl ? (
+          <a class="text-link" href={nextUrl}>
+            {ui.nextProject} {nextProject.name}
+          </a>
+        ) : (
+          <a class="text-link" href={`${homeHref}#proyectos`}>
+            {ui.backToProjects}
+          </a>
+        )
+      }
+      <a href={`${homeHref}#contacto`}>{ui.contactLink}</a>
+    </nav>
+  </main>
+</MainLayout>

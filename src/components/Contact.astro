@@ -1,0 +1,61 @@
+---
+import { getProfileContent } from "../data/profile";
+import { uiText, type Locale } from "../data/i18n";
+import Icon from "./Icon.astro";
+
+interface Props {
+  locale?: Locale;
+}
+
+const { locale = "es" } = Astro.props;
+const { contact, profile } = getProfileContent(locale);
+const ui = uiText[locale];
+const mailHref = `mailto:${profile.email}`;
+---
+
+<section
+  id="contacto"
+  class="contact-section section reveal"
+  aria-labelledby="titulo-contacto"
+>
+  <p class="eyebrow"><Icon name="mail" />{contact.eyebrow}</p>
+  <div class="contact-top">
+    <h2 id="titulo-contacto">{contact.heading}</h2>
+    <p>{contact.description}</p>
+  </div>
+  <div class="contact-bottom">
+    <a class="contact-email" href={mailHref}>{profile.email}</a>
+    <div class="contact-links">
+      <button
+        class="copy-email"
+        type="button"
+        hidden
+        data-copy-email={profile.email}
+        data-idle={ui.copy.idle}
+        data-pending={ui.copy.pending}
+        data-done={ui.copy.done}
+        data-success={ui.copy.success}
+        data-error={ui.copy.error}
+      >
+        <Icon name="copy" /><span data-copy-label>{ui.copy.idle}</span>
+      </button>
+      {
+        profile.cv && (
+          <a href={profile.cv} target="_blank" rel="noopener noreferrer">
+            {ui.cvDownload}
+            <span class="sr-only">{ui.newTab}</span>
+          </a>
+        )
+      }
+      {
+        contact.socialLinks.map((link) => (
+          <a href={link.url} target="_blank" rel="noopener noreferrer">
+            {link.label}
+            <span class="sr-only">{ui.newTab}</span>
+          </a>
+        ))
+      }
+    </div>
+  </div>
+  <p class="copy-feedback" role="status" aria-live="polite"></p>
+</section>
